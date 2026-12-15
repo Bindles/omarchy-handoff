@@ -16,7 +16,7 @@ Hardware: Alienware Aurora R13, Intel i5-12400F, 32 GB RAM, NVIDIA RTX 3060, Sam
 
 | File | What it covers |
 |---|---|
-| [HUB-HANDOFF.md](HUB-HANDOFF.md) | Main handoff: decision, hardware, encryption choice, communication, install steps, first-boot checks, Bufferx `fbx`, Deskflow, license, report-back. |
+| [HUB-HANDOFF.md](HUB-HANDOFF.md) | Main handoff: decision, hardware, encryption, communication, install steps, first-boot checks, Bufferx `fbx`, Deskflow, license, report-back. |
 | [INPUT-SHARING.md](INPUT-SHARING.md) | Verified mouse/keyboard sharing facts: classic Garage MWB vs PowerToys, Deskflow, optional mwb-omarchy. |
 | [ENERGY-PLAN.md](ENERGY-PLAN.md) | Always-on hub energy plan: measure, low-risk settings, suspend/Wake-on-LAN, other loads. |
 | [OMARCHY-PLAN.md](OMARCHY-PLAN.md) | Step-by-step backup + Ventoy stick + full-disk wipe install + restore (`PC-Handoff`, `map.json`, `import.sh`). |
@@ -24,8 +24,8 @@ Hardware: Alienware Aurora R13, Intel i5-12400F, 32 GB RAM, NVIDIA RTX 3060, Sam
 
 ## Facts to know before you act (verified Dec 15, 2026)
 
-- **Input sharing:** the Windows host currently shares input through **Microsoft Garage Mouse Without Borders 2.2.1** (classic), not PowerToys. The Linux client `mwb-linux` does **not** support the classic app (`magic mismatch`). Use **Deskflow** (Omarchy: `sudo pacman -S deskflow`; Windows host: Deskflow server) as the primary plan. `mwb-omarchy/` is optional and works only with PowerToys MWB on Windows. Details: HUB-HANDOFF.md -> Input sharing.
-- **No keyboard at boot:** the hub has no dedicated keyboard. **Skip LUKS** unless a USB keyboard is attached or TPM auto-unlock is set up and tested (send Ctrl+C / skip when the installer offers encryption).
+- **Input sharing:** the Windows host currently shares input through **Microsoft Garage Mouse Without Borders 2.2.1** (classic), not PowerToys. The Linux client `mwb-linux` does **not** support the classic app (`magic mismatch`). Use **Deskflow** (Omarchy: `sudo pacman -S deskflow`; Windows host: Deskflow server) as the primary plan. `mwb-omarchy/` is optional and works only with PowerToys MWB on Windows. Details: INPUT-SHARING.md.
+- **No keyboard at boot:** the hub has no dedicated keyboard. Omarchy 4.6+ **always** encrypts the disk (LUKS); the old unencrypted option is gone, and Ctrl+C at the disk prompt aborts the install. Keep a USB keyboard (wired or 2.4 GHz; not Bluetooth) plugged in for the installer and first boot. After first boot, enable **Setup > Security > Passwordless Login** (Next boot / Next 3 boots / Always) so it reboots without a password. While on, the unlock key is in the boot image and travels with the PC; turn it off when not needed.
 - **Full disk only:** Disk 0 (Samsung PM9A1 512 GB) is the only internal disk. Full-disk install erases Windows and the Dell recovery partitions. Get the user's confirmation first.
 - **Network:** Wi-Fi = Killer AX1675x (Intel AX210; `iwlwifi`), Ethernet = Killer E3100G (Realtek R8125 class; `r8169`). Use Ethernet for install; Wi-Fi after.
 - **License:** Windows is `OEM_DM` (digital license in firmware), licensed. Wiping keeps the right to reinstall the same edition later.
@@ -36,7 +36,7 @@ Hardware: Alienware Aurora R13, Intel i5-12400F, 32 GB RAM, NVIDIA RTX 3060, Sam
 1. Connect Ethernet (or Wi-Fi after boot).
 2. Run `sudo pacman -Syu`.
 3. Read `HUB-HANDOFF.md` and do the first-boot checks (`nvidia-smi`, `nmcli`, `sshd`, packages).
-4. Restore code/configs from the stick: see `OMARCHY-PLAN.md` Phase 2.
+4. Restore code/configs from the stick and put this handoff on disk: see `OMARCHY-PLAN.md` Phase 2 (clone this repo to `~/handoff`).
 5. Get input sharing working with Deskflow (or use a USB keyboard/mouse until it works).
 6. Join Bufferx as `hub3060` when the coordinator on LEGIONPC gives you the current coordinator URL and token.
 
