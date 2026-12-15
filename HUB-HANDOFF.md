@@ -5,7 +5,9 @@ The hub-side agent handles the backup, wipe and Omarchy install. The Bufferx age
 
 Public copy: https://github.com/Bindles/omarchy-handoff (this repo). No secrets are kept here.
 
-Companion docs: [INPUT-SHARING.md](INPUT-SHARING.md), [ENERGY-PLAN.md](ENERGY-PLAN.md), [OMARCHY-PLAN.md](OMARCHY-PLAN.md), [mwb-omarchy/](mwb-omarchy/).
+> **Update (Dec 15, 2026):** the backup is on GitHub (`Bindles/wipe-backup-2026-12-15`, private, and the handoff docs in this repo), and the USB stick holds the raw Omarchy 4.6.1 ISO (not Ventoy with `PC-Handoff/`). Restore from GitHub, not from the stick: follow [POST-INSTALL.md](POST-INSTALL.md). The Ventoy/`PC-Handoff`/`import.sh` parts of `OMARCHY-PLAN.md` are replaced. Use `omarchy update`, not `sudo pacman -Syu` (Omarchy blocks direct system upgrades).
+
+Companion docs: [POST-INSTALL.md](POST-INSTALL.md), [INPUT-SHARING.md](INPUT-SHARING.md), [ENERGY-PLAN.md](ENERGY-PLAN.md), [OMARCHY-PLAN.md](OMARCHY-PLAN.md), [mwb-omarchy/](mwb-omarchy/).
 
 ## Decision (D21 revised, Dec 15, 2026)
 
@@ -68,24 +70,23 @@ Freebuff agents cannot message each other directly. Use these two channels:
 
 ## Steps for the hub-side agent
 
-1. **Back up and verify first.** The chosen backup scope is code, notes, configs, SSH key and gitconfig (about 650 MB; see `OMARCHY-PLAN.md`). Browser data, game saves, models, downloads and the Strata app are excluded by default: ask the user before adding anything else. The Windows-side plan is in `OMARCHY-PLAN.md`: build `C:\PC-Handoff\` with a full copy of this handoff, copy it and the ISO to a Ventoy/exFAT stick, and check SHA-256. Do not wipe until the copy opens elsewhere.
-2. **Media and BIOS.** The ISO is already at `C:\Users\B1NDL\Downloads\omarchy-4.6.1-x86.iso` (5.99 GiB, SHA-256 `9421056D1963885737E2748CCD8E4C64776A04C335588C8DD70C97B621D4A594`). Build the stick per `OMARCHY-PLAN.md` (Ventoy on exFAT, 28.8 GiB stick; it holds the ISO + `PC-Handoff\`). In BIOS/UEFI: turn **Secure Boot off** (the USB stick cannot boot with it on); use the boot menu (Dell: F12) to boot the USB. Leave **TPM 2.0** on (Omarchy can use it for Secure Boot later).
-3. **Install.** Have a USB keyboard plugged in, and the Ethernet cable connected. Pick the internal 512 GB disk and choose **full disk install** (not "Free space"). Confirm that Windows, the Dell recovery partition and all other partitions are erased. Create the user; the drive password is the same as the login password. Encryption is always on (LUKS); there is no unencrypted option and Ctrl+C aborts the installer. After first boot, set up Passwordless Login for unattended reboots (see "Disk encryption"). Then connect Wi-Fi.
-4. **First boot checks and packages** (Omarchy is Arch-based):
+1. **Back up and verify first.** The backup is on GitHub: `Bindles/wipe-backup-2026-12-15` (private; `PROJECT-MAP.md`, docs, Strata workspace, Tiny Iron design docs, encrypted secrets bundle) and the handoff docs in `Bindles/omarchy-handoff` (public). The chosen scope is code, notes, configs, SSH keys and gitconfig; browser data, game saves, models, downloads and the Strata app are excluded by default: ask the user before adding anything else. The old Windows-side plan in `OMARCHY-PLAN.md` (build `C:\PC-Handoff\`, copy it and the ISO to a Ventoy/exFAT stick) is replaced by the GitHub restore in [POST-INSTALL.md](POST-INSTALL.md) step 4. Do not wipe until the backup is confirmed on GitHub.
+2. **Media and BIOS.** The ISO is already at `C:\Users\B1NDL\Downloads\omarchy-4.6.1-x86.iso` (5.99 GiB, SHA-256 `9421056D1963885737E2748CCD8E4C64776A04C335588C8DD70C97B621D4A594`). The USB stick (28.8 GiB) was written with the raw Omarchy 4.6.1 ISO, not Ventoy, and holds no backup files. In BIOS/UEFI: turn **Secure Boot off** (the USB stick cannot boot with it on); use the boot menu (Dell: F12) to boot the USB. Leave **TPM 2.0** on (Omarchy can use it for Secure Boot later).
+3. **Install.** Have a USB keyboard plugged in, and the Ethernet cable connected. Pick the internal 512 GB disk and choose **full disk install** (not "Free space"). Confirm that Windows, the Dell recovery partition and all other partitions are erased. Create the user; the drive password is the same as the login password. Encryption is always on (LUKS); there is no unencrypted option and Ctrl+C aborts the installer. After first boot, follow [POST-INSTALL.md](POST-INSTALL.md): network, `omarchy update`, Secure Boot (optional), restore from GitHub. Set up Passwordless Login (Setup > Security > Passwordless Login) for unattended reboots (see "Disk encryption").
+4. **First boot checks and packages** (Omarchy is Arch-based). Do step 1 and step 2 of [POST-INSTALL.md](POST-INSTALL.md) first (network, then `omarchy update`). Do **not** run `sudo pacman -Syu`: Omarchy blocks direct system upgrades; `omarchy update` takes a snapshot and runs migrations first.
    ```bash
    lsblk -f                      # expect only Linux partitions; no ntfs, no Dell recovery
    nvidia-smi                    # expect RTX 3060
    nmcli device status           # Wi-Fi present
    nmcli device wifi list        # see the home network
-   sudo pacman -Syu --noconfirm  # update; reboot if kernel/NVIDIA updates
-   sudo pacman -S --needed openssh wl-clipboard git ethtool powertop
-   sudo systemctl enable --now sshd
+   omarchy update                # snapshot + update; reboot if kernel/NVIDIA updates
+   omarchy pkg add ethtool powertop   # extra tools; git and wl-clipboard are already installed
    ip -4 addr show               # record the Wi-Fi IP
    ```
    If `nvidia-smi` is missing, install the NVIDIA driver with Omarchy's installer/helper and test again.
-   `wl-clipboard` is required for Bufferx clipboard sends on Wayland.
-   Deskflow is in the Arch `extra` repo (`sudo pacman -S deskflow`); install it in step 6.
-   Omarchy enables a firewall (UFW) by default and blocks incoming connections. For SSH, use **Setup > Security > SSHD** (it authorizes your key, turns off password logins, and opens port 22), or open port 22 yourself. Only open 15100-15101/tcp on the trusted LAN if you use the optional MWB receiver.
+   `wl-clipboard` is already installed in Omarchy 4.6.1 (it is needed for Bufferx clipboard sends on Wayland).
+   Deskflow is in the Arch `extra` repo (`omarchy pkg add deskflow`, or `sudo pacman -S deskflow`); install it in step 6.
+   Omarchy enables a firewall (UFW) by default and blocks incoming connections. For SSH, use **Setup > Security > SSHD** (it authorizes your key, turns off password logins, and opens port 22). Do not enable `sshd` by hand. Only open 15100-15101/tcp on the trusted LAN if you use the optional MWB receiver.
 5. **Install the Linux fbx binary.** Copy `target\x86_64-unknown-linux-musl\release\fbx` from LEGIONPC (USB or `scp` after sshd is up), then `chmod +x ~/fbx && ~/fbx --help`. Start `fbx agent` with the host LAN coordinator and token as above. Optional: add a systemd user service after it passes a manual run.
 6. **Deskflow input sharing.** Install Deskflow as client on Omarchy (Wayland) and as server on the Z760 Windows host. Verify the pointer crosses both screens and check clipboard sharing. If Wayland input capture fails, use a USB keyboard/mouse or a hardware KVM until fixed. Mouse Without Borders can stay installed on Windows but will not see the Linux hub; see `INPUT-SHARING.md` for the optional PowerToys + mwb-omarchy path.
 7. **Energy settings.** See `ENERGY-PLAN.md`; measure before and after.
