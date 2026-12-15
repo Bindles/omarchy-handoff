@@ -5,6 +5,7 @@ Public handoff for the PC `AW-AURORA-R13` ("3060 PC" / Tool Hub). A new agent on
 - Owner: Bindles (https://github.com/Bindles)
 - Repo: https://github.com/Bindles/omarchy-handoff
 - Status when written (Dec 15, 2026): Windows still installed; backup/wipe not started yet. **Ask the user before any destructive step.**
+- Update (Dec 15, 2026): backup pushed to `Bindles/wipe-backup-2026-12-15`; Omarchy 4.6.1 ISO verified and written to the USB stick as a raw ISO (not Ventoy). After the install, follow [POST-INSTALL.md](POST-INSTALL.md).
 
 ## What this PC becomes
 
@@ -16,6 +17,7 @@ Hardware: Alienware Aurora R13, Intel i5-12400F, 32 GB RAM, NVIDIA RTX 3060, Sam
 
 | File | What it covers |
 |---|---|
+| [POST-INSTALL.md](POST-INSTALL.md) | Checklist right after the wipe: network, first update, Secure Boot, restore from GitHub. |
 | [HUB-HANDOFF.md](HUB-HANDOFF.md) | Main handoff: decision, hardware, encryption, communication, install steps, first-boot checks, Bufferx `fbx`, Deskflow, license, report-back. |
 | [INPUT-SHARING.md](INPUT-SHARING.md) | Verified mouse/keyboard sharing facts: classic Garage MWB vs PowerToys, Deskflow, optional mwb-omarchy. |
 | [ENERGY-PLAN.md](ENERGY-PLAN.md) | Always-on hub energy plan: measure, low-risk settings, suspend/Wake-on-LAN, other loads. |
@@ -33,12 +35,14 @@ Hardware: Alienware Aurora R13, Intel i5-12400F, 32 GB RAM, NVIDIA RTX 3060, Sam
 
 ## If you just installed Omarchy
 
-1. Connect Ethernet (or Wi-Fi after boot).
-2. Run `sudo pacman -Syu`.
-3. Read `HUB-HANDOFF.md` and do the first-boot checks (`nvidia-smi`, `nmcli`, `sshd`, packages).
-4. Restore code/configs from the stick and put this handoff on disk: see `OMARCHY-PLAN.md` Phase 2 (clone this repo to `~/handoff`).
-5. Get input sharing working with Deskflow (or use a USB keyboard/mouse until it works).
-6. Join Bufferx as `hub3060` when the coordinator on LEGIONPC gives you the current coordinator URL and token.
+Follow [POST-INSTALL.md](POST-INSTALL.md) in order:
+
+1. Network: Ethernet, or Wi-Fi with `Super + Ctrl + N`.
+2. First update: `omarchy update` (not `sudo pacman -Syu`).
+3. Secure Boot: optional; use `Setup > Security > Secure Boot` if `omarchy boot backend` prints `limine`.
+4. Restore from GitHub: this repo to `~/handoff`, `Bindles/wipe-backup-2026-12-15` to `~/wipe-backup`, and code repos to `~/projects`.
+
+Then read `HUB-HANDOFF.md` for first-boot checks (`nvidia-smi`, `nmcli`, `sshd`, packages), Deskflow input sharing, and joining Bufferx as `hub3060`.
 
 ## Optional: Mouse Without Borders receiver
 
