@@ -24,7 +24,7 @@ Companion docs: [INPUT-SHARING.md](INPUT-SHARING.md), [ENERGY-PLAN.md](ENERGY-PL
 | Ethernet | Killer E3100G 2.5 Gigabit | Realtek R8125 class; expected to work with `r8169`. Use this cable for the install; move or borrow one for about an hour. Currently disconnected. |
 | GPU | NVIDIA GeForce RTX 3060 | Check `nvidia-smi` after install; install the NVIDIA driver if the installer did not. |
 | Disk | Samsung PM9A1 512 GB NVMe (512,110,190,592 bytes = 476.9 GiB) | The only internal disk. Full-disk install; all partitions go, including the Dell recovery partitions. |
-| Windows today | Windows 10 Home, version 26H2, build 26300 | Being wiped. License: `OEM_DM` channel, licensed (firmware digital license). |
+| Windows today | Windows 11 Home, build 26300 (display version 26H2) | Being wiped. License: `OEM_DM` channel, licensed (firmware digital license). |
 | Input | Shared from the Z760 12700KF host | See below and [INPUT-SHARING.md](INPUT-SHARING.md). **Do not assume Mouse Without Borders will work on Omarchy.** |
 
 ## Input sharing: short version
@@ -36,12 +36,16 @@ The Windows host currently shares input through **Microsoft Garage Mouse Without
 
 Full facts, options and caveats: [INPUT-SHARING.md](INPUT-SHARING.md).
 
-## Disk encryption choice
+## Disk encryption (always on in Omarchy 4.6+)
 
-Omarchy can encrypt the disk with LUKS and then asks for the password at every boot.
-The hub has no dedicated keyboard (its keyboard is shared over the network, which is not running at the boot prompt).
-For this always-on home-LAN hub, **skip LUKS at the formatting prompt** (or press Ctrl+C when the installer offers encryption), or keep a cheap USB keyboard plugged into the hub and use LUKS. If encryption is required without a keyboard, set up TPM auto-unlock and test a reboot (more setup; do not assume it works).
-Without LUKS, a power cut can boot back to the desktop unattended (set BIOS "Restore on AC Power Loss" to Power On and test).
+Correction (Dec 15, 2026): **Omarchy 4.6+ always installs with LUKS full-disk encryption. There is no unencrypted option.** The old "Ctrl+C to install without encryption" hint was removed in November 2026, and Ctrl+C at the disk confirmation now aborts the installer. The ISO here is 4.6.1. Sources: omarchy.org/manual/getting-started, omarchy.org/manual/security, omacom/omarchy-iso PR #619.
+
+The hub has no dedicated keyboard (its keyboard is shared over the network, which is not running at the boot prompt). So:
+- Keep a USB keyboard plugged into the hub for the installer and the first boot. Use a wired or 2.4 GHz keyboard; a Bluetooth keyboard cannot enter the disk password at boot.
+- On first boot, the drive password is the same as the login password you set during install.
+- After first boot, enable **Setup > Security > Passwordless Login** (also `omarchy agent takeover` if present in your build). Choose **Next boot**, **Next 3 boots**, or **Always**. It puts a disk unlock key into the boot image and boots straight to the desktop; run it again to turn it off and remove the key.
+- Tradeoff: while Passwordless Login is on, the key travels with the machine, so encryption no longer protects it from theft. Turn it on only as long as needed.
+- Set BIOS "Restore on AC Power Loss" to Power On, enable Passwordless Login, and test an unattended reboot.
 
 ## Communication between the two agents
 
@@ -64,9 +68,9 @@ Freebuff agents cannot message each other directly. Use these two channels:
 
 ## Steps for the hub-side agent
 
-1. **Back up and verify first.** The chosen backup scope is code, notes, configs, SSH key and gitconfig (about 650 MB). The exact Windows-side plan is in `OMARCHY-PLAN.md`: build `C:\PC-Handoff\`, copy it and the ISO to a Ventoy/exFAT stick, and check SHA-256. Also save browser bookmarks, game saves or anything else the user wants. Do not wipe until the copy opens elsewhere.
-2. **Media and BIOS.** The ISO is already at `C:\Users\B1NDL\Downloads\omarchy-4.6.1-x86.iso` (5.99 GiB, SHA-256 `9421056D1963885737E2748CCD8E4C64776A04C335588C8DD70C97B621D4A594`). Build the stick per `OMARCHY-PLAN.md` (Ventoy on exFAT, 28.8 GiB stick; it holds the ISO + `PC-Handoff\`). In BIOS/UEFI: turn **Secure Boot off**; use the boot menu (Dell: F12) to boot the USB. Keep or disable TPM as needed for the encryption choice.
-3. **Install.** Pick the internal 512 GB disk. Choose **full disk install** (not "Free space"). Confirm that Windows, the Dell recovery partition and all other partitions are erased. Create the user. Skip LUKS by default (see "Disk encryption choice"), or use a USB keyboard / tested TPM unlock. Use the Ethernet cable during install; connect Wi-Fi after.
+1. **Back up and verify first.** The chosen backup scope is code, notes, configs, SSH key and gitconfig (about 650 MB; see `OMARCHY-PLAN.md`). Browser data, game saves, models, downloads and the Strata app are excluded by default: ask the user before adding anything else. The Windows-side plan is in `OMARCHY-PLAN.md`: build `C:\PC-Handoff\` with a full copy of this handoff, copy it and the ISO to a Ventoy/exFAT stick, and check SHA-256. Do not wipe until the copy opens elsewhere.
+2. **Media and BIOS.** The ISO is already at `C:\Users\B1NDL\Downloads\omarchy-4.6.1-x86.iso` (5.99 GiB, SHA-256 `9421056D1963885737E2748CCD8E4C64776A04C335588C8DD70C97B621D4A594`). Build the stick per `OMARCHY-PLAN.md` (Ventoy on exFAT, 28.8 GiB stick; it holds the ISO + `PC-Handoff\`). In BIOS/UEFI: turn **Secure Boot off** (the USB stick cannot boot with it on); use the boot menu (Dell: F12) to boot the USB. Leave **TPM 2.0** on (Omarchy can use it for Secure Boot later).
+3. **Install.** Have a USB keyboard plugged in, and the Ethernet cable connected. Pick the internal 512 GB disk and choose **full disk install** (not "Free space"). Confirm that Windows, the Dell recovery partition and all other partitions are erased. Create the user; the drive password is the same as the login password. Encryption is always on (LUKS); there is no unencrypted option and Ctrl+C aborts the installer. After first boot, set up Passwordless Login for unattended reboots (see "Disk encryption"). Then connect Wi-Fi.
 4. **First boot checks and packages** (Omarchy is Arch-based):
    ```bash
    lsblk -f                      # expect only Linux partitions; no ntfs, no Dell recovery
@@ -81,6 +85,7 @@ Freebuff agents cannot message each other directly. Use these two channels:
    If `nvidia-smi` is missing, install the NVIDIA driver with Omarchy's installer/helper and test again.
    `wl-clipboard` is required for Bufferx clipboard sends on Wayland.
    Deskflow is in the Arch `extra` repo (`sudo pacman -S deskflow`); install it in step 6.
+   Omarchy enables a firewall (UFW) by default and blocks incoming connections. For SSH, use **Setup > Security > SSHD** (it authorizes your key, turns off password logins, and opens port 22), or open port 22 yourself. Only open 15100-15101/tcp on the trusted LAN if you use the optional MWB receiver.
 5. **Install the Linux fbx binary.** Copy `target\x86_64-unknown-linux-musl\release\fbx` from LEGIONPC (USB or `scp` after sshd is up), then `chmod +x ~/fbx && ~/fbx --help`. Start `fbx agent` with the host LAN coordinator and token as above. Optional: add a systemd user service after it passes a manual run.
 6. **Deskflow input sharing.** Install Deskflow as client on Omarchy (Wayland) and as server on the Z760 Windows host. Verify the pointer crosses both screens and check clipboard sharing. If Wayland input capture fails, use a USB keyboard/mouse or a hardware KVM until fixed. Mouse Without Borders can stay installed on Windows but will not see the Linux hub; see `INPUT-SHARING.md` for the optional PowerToys + mwb-omarchy path.
 7. **Energy settings.** See `ENERGY-PLAN.md`; measure before and after.
@@ -93,7 +98,7 @@ Checked on the 3060 PC, Dec 15, 2026: `Get-CimInstance SoftwareLicensingProduct`
 
 - Backup confirmed (what and where):
 - Wipe + Omarchy full-disk install: done / blocked
-- Encryption: skipped / LUKS + USB keyboard / TPM unlock tested
+- Encryption: LUKS (always on) / Passwordless Login: on (Next boot / Next 3 / Always) or off
 - `lsblk -f` shows only Linux partitions: yes / no
 - Wi-Fi IP + hostname:
 - `nvidia-smi`: ok / error
