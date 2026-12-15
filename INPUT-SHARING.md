@@ -17,7 +17,7 @@ Options, in order:
    - Server = Z760, client = Omarchy. Test pointer movement and clipboard both ways.
    - If Wayland input capture fails on Hyprland, fall back to a USB keyboard/mouse or a hardware KVM until it works.
 2. **Optional: switch the Windows host to PowerToys MWB, then use `mwb-omarchy/`.**
-   - Install PowerToys on the Z760, enable Mouse Without Borders, and set the security key.
+   - Install PowerToys on the Z760. Quit the classic Microsoft Garage MWB first (both use ports 15100-15101). Then enable Mouse Without Borders and set the security key.
    - On Omarchy: `sudo bash mwb-omarchy/setup.sh` (from this repo or the stick backup). It installs mwb-linux in receive-only mode (Windows controls Omarchy) through `uinput`, which works on Hyprland/Wayland.
    - PowerToys 0.100.2 or older needs `legacy_crypto = true` in `~/.config/mwb/config.toml`.
    - Not tested end to end yet (no Linux or PowerToys host was available when it was written).

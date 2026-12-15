@@ -9,8 +9,8 @@ It speaks the native **PowerToys** Mouse Without Borders protocol.
 - **The hub PC currently runs the classic Microsoft Garage Mouse Without Borders 2.2.1.327, not PowerToys.** PowerToys is not installed.
 - mwb-linux does **not** work with classic Garage MWB. Source check: it implements only the PowerToys crypto (PBKDF2-SHA512, fixed salt/IV at 50,000 iterations for old PowerToys, or random salt/IV at 100,000 iterations for PowerToys 0.101+). Classic Garage MWB uses PBKDF2-SHA1 with SHA-256 magic.
 - Issue #2 on the mwb-linux repo is the same case: classic Garage 2.2.1.0327 -> `magic mismatch`. The author closed it and said to switch to PowerToys.
-- **Primary input-sharing plan: Deskflow.** On Omarchy: `sudo pacman -S deskflow` (Arch `extra`, 1.27.0). On the Windows host: Deskflow server. See `HUB-HANDOFF.md`.
-- Use this folder only if the Windows host switches to **PowerToys MWB** (install PowerToys, enable Mouse Without Borders, set the security key). A second, experimental client (`NaveDanan/Mouse-Without-Borders-for-Linux`) claims classic Garage support, but targets GNOME/portal and is not tested on Omarchy.
+- **Primary input-sharing plan: Deskflow.** On Omarchy: `sudo pacman -S deskflow` (Arch `extra`, 1.27.0). On the Windows host: Deskflow server. See `INPUT-SHARING.md`.
+- Use this folder only if the Windows host switches to **PowerToys MWB** (install PowerToys, quit the classic Garage MWB first because both use ports 15100-15101, enable Mouse Without Borders, set the security key). A second, experimental client (`NaveDanan/Mouse-Without-Borders-for-Linux`) claims classic Garage support, but targets GNOME/portal and is not tested on Omarchy.
 
 ## What it does (with PowerToys MWB on Windows)
 
@@ -55,7 +55,7 @@ Then:
 
 - TCP 15101: control (handshake, mouse, keyboard).
 - TCP 15100: clipboard and file channel (not used when `clipboard = false`).
-- Allow only on your trusted LAN, not on the internet.
+- Allow only on your trusted LAN, not on the internet. Omarchy's firewall (UFW) is on by default; open them only when needed: `sudo ufw allow 15100:15101/tcp`.
 
 ## Notes
 
