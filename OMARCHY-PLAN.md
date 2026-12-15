@@ -68,7 +68,7 @@ Ethernet cord available. Expected to work in Omarchy after install.
 - Restore layout: repos and projects to `~/projects/<name>`; SSH to `~/.ssh`; git identity to `~/.gitconfig`.
 - Non-git projects: copy the files. Suggest a repo name and a `.gitignore` in the map. `git init` when you are ready.
 - Stick: Ventoy on exFAT, holding `omarchy-4.6.1-x86.iso` and `PC-Handoff\`.
-- Install: Omarchy **full-disk wipe**. Windows and all recovery partitions are deleted by the installer. Disk encryption (LUKS) is **skipped by default**, because the hub has no keyboard at boot. Use a USB keyboard + LUKS, or TPM auto-unlock tested, only if wanted.
+- Install: Omarchy **full-disk wipe**. Windows and all recovery partitions are deleted by the installer. Omarchy 4.6+ always encrypts the disk (LUKS). The hub has no keyboard at boot: plug in a USB keyboard for install and first boot, then enable Setup > Security > Passwordless Login for unattended reboots (see HUB-HANDOFF.md).
 - Push to GitHub: optional. The backup works without it. `import.sh` clones pushed repos and copies stick-only repos.
 
 ## 4. Phase 0 - Back up (Windows; nothing destroyed yet)
@@ -79,7 +79,7 @@ Ethernet cord available. Expected to work in Omarchy after install.
    - `configs\` + `secrets\`: `id_ed25519`, `id_ed25519.pub`, `known_hosts`, `.gitconfig`.
    - `docs\` notes not in a project.
    - `import.sh`.
-   - `mwb-omarchy\` (optional Mouse Without Borders receiver; only with PowerToys MWB on the Windows host) and `HUB-HANDOFF.md`.
+   - `handoff\`: a full copy of the GitHub handoff repo (README.md, HUB-HANDOFF.md, INPUT-SHARING.md, ENERGY-PLAN.md, OMARCHY-PLAN.md, mwb-omarchy\) so every link works offline. The repo is https://github.com/Bindles/omarchy-handoff.
    - `CHECKSUMS.sha256` (SHA-256 of every file).
 2. Optional: push `fictory` and make GitHub repos for the non-git projects. Not needed for the backup to work.
 3. Make the stick: install Ventoy on D: (exFAT). This erases the stick; that is fine.
@@ -96,7 +96,7 @@ Point of no return: this deletes Windows, the models and all Dell recovery parti
 3. Start the Omarchy installer. Pick disk 0 (PM9A1, 512GB).
 4. Pick the option that **wipes the whole disk** (all partitions).
    Check the summary: partitions 1-6 above all go.
-5. Disk encryption: **skip LUKS** (the hub has no keyboard at boot). If a USB keyboard is plugged into the hub and you want encryption, set a LUKS password instead (write it down; no recovery if lost). TPM auto-unlock only if set up and tested.
+5. Disk encryption: Omarchy always installs with LUKS encryption; there is no skip option (Ctrl+C aborts). Set the user/drive password and write it down (no recovery if lost). A USB keyboard must be plugged in for the installer and first boot. After first boot, enable Setup > Security > Passwordless Login so the hub can reboot unattended, and test one reboot.
 6. Wait for install. Reboot. Remove the stick.
 7. Check: Ethernet works, audio, GPU drivers, keyboard.
 
@@ -107,7 +107,8 @@ Checkpoint B: Omarchy boots and gets online over Ethernet.
 2. Run `bash /path/to/stick/PC-Handoff/import.sh` (exact path is in `MAP.md`).
    It clones pushed repos, copies stick-only repos/files to `~/projects`, restores `~/.ssh` (600/644) and `~/.gitconfig`.
 3. Test: `ssh -T git@github.com`. Check `map.json`: every project is in `~/projects`. Check one repo builds.
-4. Unplug the stick.
+4. Put this handoff on disk: `git clone https://github.com/Bindles/omarchy-handoff ~/handoff` (or copy `handoff\` from the stick). A new agent should start at `~/handoff/README.md`.
+5. Unplug the stick.
 
 Checkpoint C: all projects and configs back. Done.
 
@@ -126,7 +127,7 @@ You confirm (answer yes/no):
 4. The PC has Ethernet in Omarchy, and the GitHub account `Bindles` is ready.
 5. No one else uses this PC during the work. Do not power off or pull the stick while it runs.
 6. OK to use Ventoy + exFAT for the stick, and to put code in `~/projects`.
-7. OK to skip LUKS (no keyboard at boot). If you want LUKS, plug in a USB keyboard, or we test TPM unlock.
+7. A USB keyboard (wired or 2.4 GHz) can be plugged in for the install and first boot. OK to turn on Passwordless Login after first boot so the hub reboots without typing the disk password? (It keeps a key in the boot image; turn off when not needed.)
 
 Hard checks:
 - Disk 0 health: `Healthy` / `OK`. (done)
