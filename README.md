@@ -16,7 +16,9 @@ Hardware: Alienware Aurora R13, Intel i5-12400F, 32 GB RAM, NVIDIA RTX 3060, Sam
 
 | File | What it covers |
 |---|---|
-| [HUB-HANDOFF.md](HUB-HANDOFF.md) | Main handoff: decision, hardware, input sharing, encryption choice, install steps, first-boot checks, Bufferx `fbx`, Deskflow, energy plan, license, report-back. |
+| [HUB-HANDOFF.md](HUB-HANDOFF.md) | Main handoff: decision, hardware, encryption choice, communication, install steps, first-boot checks, Bufferx `fbx`, Deskflow, license, report-back. |
+| [INPUT-SHARING.md](INPUT-SHARING.md) | Verified mouse/keyboard sharing facts: classic Garage MWB vs PowerToys, Deskflow, optional mwb-omarchy. |
+| [ENERGY-PLAN.md](ENERGY-PLAN.md) | Always-on hub energy plan: measure, low-risk settings, suspend/Wake-on-LAN, other loads. |
 | [OMARCHY-PLAN.md](OMARCHY-PLAN.md) | Step-by-step backup + Ventoy stick + full-disk wipe install + restore (`PC-Handoff`, `map.json`, `import.sh`). |
 | [mwb-omarchy/](mwb-omarchy/) | Optional Mouse Without Borders receiver for Omarchy. Works only if the Windows host runs **PowerToys** MWB (see below). |
 
