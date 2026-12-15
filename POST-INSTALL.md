@@ -113,6 +113,7 @@ Sources:
   - This writes the old `.gitconfig` over the one from Setup > Git. Check `git config --global user.name` and `git config --global user.email`, and set them again if needed. If git complains about a Windows-only setting (for example a credential helper), remove that line.
   - The restored keys are deploy keys: `id_ed25519` for `fictory`, `wipe_backup_key` for the backup repo, `rack_attack_key` for `rack-attack`. `gh` uses its own token for cloning, so you do not need them for the steps below. Rotate them if you do not want to keep them, and delete the old deploy keys on GitHub (`gh repo deploy-key list --repo Bindles/<repo>`).
   - The bundle also writes the old Windows Freebuff desktop state files to `~/.config/freebuff-desktop/`. They are optional; keep them or ignore them.
+  - **If you lost the passphrase:** skip this block. The other backup files are not locked, so restore everything else as below. Set your Git name and email again if they are missing. If you need an SSH key, make a new one with `ssh-keygen -t ed25519` and add the public key (`~/.ssh/id_ed25519.pub`) to GitHub.
 
 - [ ] **Restore code repos** (the restore layout from `OMARCHY-PLAN.md`):
 
