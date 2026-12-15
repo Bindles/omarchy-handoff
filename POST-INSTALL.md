@@ -7,11 +7,13 @@ https://github.com/Bindles/omarchy-handoff/blob/main/POST-INSTALL.md
 
 Do the steps in order. Finish one step before you start the next one.
 
+Checked against the Omarchy 4.6.1 source and manual (tag `v4.6.1`, Dec 10, 2026).
+
 ## 0. Before you start
 
 - **Keep a USB keyboard plugged in** (wired or 2.4 GHz, not Bluetooth). The hub has no keyboard of its own, and the disk unlock screen needs typing.
 - Your install password opens the encrypted disk, logs you in, and runs `sudo`. There is no recovery if you lose it.
-- Terminal: `Super + Enter`. Menu: `Super + Space`. Network menu: `Super + Ctrl + N`. Session menu: `Super + Esc`.
+- Terminal: `Super + Enter`. Menu: `Super + Space`. Network menu: `Super + Ctrl + N`. System menu: `Super + Esc`.
 
 ## 1. Network
 
@@ -29,14 +31,14 @@ Do the steps in order. Finish one step before you start the next one.
 
 - [ ] Run `omarchy update` (same as `Super + Space` > Update > Omarchy).
 
-  Do **not** run `sudo pacman -Syu`. Omarchy blocks direct full upgrades on purpose. `omarchy update` takes a snapshot first, runs migrations, then upgrades. Where older notes (`HUB-HANDOFF.md`) or the README say `sudo pacman -Syu`, use `omarchy update`.
+  Do **not** run `sudo pacman -Syu`. Omarchy stops direct system upgrades on purpose: they skip the snapshot, migrations, and config updates. `omarchy update` takes a snapshot first, runs migrations, then upgrades. Where older notes (`HUB-HANDOFF.md`) say `sudo pacman -Syu`, use `omarchy update`.
 
 - [ ] Type your password and wait. Reboot when it says to.
 - [ ] Run `omarchy update` again after the reboot to confirm that nothing is left to update.
 
 ## 3. Secure Boot back on (optional)
 
-Secure Boot is not needed for the hub. Turn it on if you want games with kernel anti-cheat or other Secure Boot-only features. Do this after the first update and reboot.
+Secure Boot is not needed for the hub. Turn it on if you want games that need it (for example Fortnite) or other Secure Boot-only features. Do this after the first update and reboot.
 
 - [ ] Check the boot backend:
 
@@ -44,13 +46,19 @@ Secure Boot is not needed for the hub. Turn it on if you want games with kernel 
   omarchy boot backend
   ```
 
-- [ ] **If it prints `limine`:** use the menu path. `Super + Space` > Setup > Security > Secure Boot, and follow it. It moves the PC to systemd-boot first: two reboots, one-way, and older snapshots are deleted. This PC has no dual boot, so no other system is affected.
-- [ ] **Otherwise (backend `systemd-boot`), or if you prefer the terminal:**
-  1. `sudo omarchy boot secure --check`. If it reports a missing BIOS feature (TPM 2.0, IOMMU/VT-d), turn that feature on in BIOS and run the check again. On this PC the Firmware TPM is already on.
+  It prints `systemd-boot`, `limine`, or `none`.
+
+- [ ] **Easiest path: use the guided setup in the menu.** `Super + Space` > Setup > Security > Secure Boot. It walks through all the steps below and reopens by itself after each reboot.
+  - If the menu has no Secure Boot item, Secure Boot is not available on this install.
+  - If `omarchy boot backend` prints `limine`, you must use this menu path. It first moves the PC to systemd-boot. That takes two reboots, cannot be undone, and deletes older snapshots.
+  - If it asks "BitLocker is suspended (or not used)?", answer Yes. Windows is gone from this PC.
+
+- [ ] **Or do the same steps in a terminal:**
+  1. `sudo omarchy boot secure --check`. If it prints nothing, the PC is ready. If it names a missing BIOS feature (TPM 2.0, IOMMU / Intel VT-d), turn it on in BIOS and run the check again. On this PC the Firmware TPM is already on.
   2. `systemctl reboot --firmware-setup` to reboot into BIOS.
-  3. Clear all Secure Boot keys: **Security > Expert Key Management** > turn **Custom Mode** on > **Delete All Keys** > confirm > leave Custom Mode on > **Save & Exit** > Save Changes and Reset. (The Omarchy manual's Dell/Alienware row calls the path Boot Configuration > Secure Boot > Expert Key Management; on the R13 BIOS it is under **Security**.) Do not pick "Reset All Keys" or "Restore Factory Keys".
+  3. Clear all Secure Boot keys: **Security > Expert Key Management** > turn **Custom Mode** on > **Delete All Keys** > confirm > leave Custom Mode on > **Save & Exit** > Save Changes and Reset. (The Omarchy manual's Dell/Alienware row calls the path Boot Configuration > Secure Boot > Expert Key Management; on the R13 BIOS these items are under **Security**.) Do not pick "Reset All Keys" or "Restore Factory Keys".
   4. After the reboot, in Omarchy: `sudo omarchy boot secure enable`, then reboot.
-  5. If Secure Boot is still off: press F2 during boot > **Security > Secure Boot > Secure Boot** = **Enabled** (Secure Boot Mode: Deployed Mode), save, reboot.
+  5. Most computers turn Secure Boot on by themselves after this. If this one does not: press F2 during boot > set **Secure Boot** to **Enabled**, save, reboot.
   6. Check: `sudo omarchy boot secure status`. Every line must say `PASS`.
 - [ ] Trade-offs: hibernation does not work with Secure Boot on, and some old snapshots cannot be restored. Normal suspend works.
 
@@ -62,7 +70,7 @@ Sources:
 - `Bindles/wipe-backup-2026-12-15` (private): the pre-wipe backup, with `PROJECT-MAP.md`, docs, the Strata workspace, Tiny Iron design docs, and the encrypted secrets bundle.
 - Code repos: `Bindles/rack-attack` (private), `Bindles/spaceclean`, `Bindles/fictory`.
 
-- [ ] **Set up Git and sign in to GitHub:** `Super + Space` > Setup > Git (or `omarchy setup git`). Enter your name and email, then answer **Yes** to "Sign in to GitHub?". Omarchy installs `gh`, opens the GitHub token page with the right scopes filled in, and waits for you to paste the token at `Token>`. Then check:
+- [ ] **Set up Git and sign in to GitHub:** `Super + Space` > Setup > Git (the same as `omarchy setup git`). Type your full name at `Full name>` and your email at `Email address>`, then answer **Yes** to "Sign in to GitHub?". Omarchy installs the GitHub CLI (`gh`), opens GitHub's new-token page with this computer's name, the scopes `repo`, `workflow`, `write:packages`, `read:org`, and no expiration already filled in, and waits for you to paste the token at `Token>`. Then check:
 
   ```bash
   gh auth status
@@ -140,7 +148,8 @@ Sources:
 
 ## 5. After this checklist (hub extras)
 
-- [ ] **Passwordless Login** (so the hub can reboot with no keyboard): `Super + Space` > Setup > Security > Passwordless Login > choose Next boot, Next 3 boots, or Always. Trade-off: while it is on, the unlock key is inside the boot image and travels with the PC. Turn it off when you do not need it. Test one reboot.
+- [ ] **Passwordless Login** (so the hub can reboot with no keyboard): `Super + Space` > Setup > Security > Passwordless Login. Pick **Next boot**, **Next 3 boots**, or **Always**. It asks for your disk encryption password, then a confirmation ("This weakens disk encryption!"). Run the same menu item again to turn it off.
+  - While it is on, the unlock key is inside the boot image and travels with the PC. Waking from sleep also stops asking for your password. Turning it off removes the key from the disk.
 - [ ] **First-boot checks** (`HUB-HANDOFF.md`):
 
   ```bash
@@ -150,9 +159,9 @@ Sources:
   ip -4 addr show
   ```
 
-- [ ] **Input sharing:** read `~/handoff/HUB-HANDOFF.md` and `~/handoff/INPUT-SHARING.md`. Install Deskflow here (`omarchy pkg add deskflow`, or `sudo pacman -S deskflow`) and Deskflow server on the Windows host. A USB keyboard and mouse work until then.
-- [ ] **Bufferx:** join as `hub3060` with the coordinator URL and token from LEGIONPC. Install `fbx` and `wl-clipboard`; details are in `HUB-HANDOFF.md`.
-- [ ] **SSH:** sshd is off by default and UFW is on by default. `Super + Space` > Setup > Security > SSHD authorizes your key and opens port 22 when you need remote access.
+- [ ] **Input sharing:** read `~/handoff/HUB-HANDOFF.md` and `~/handoff/INPUT-SHARING.md`. Install Deskflow here (`omarchy pkg add deskflow`, or `sudo pacman -S deskflow`; `deskflow` is in the Arch `extra` repo) and Deskflow server on the Windows host. A USB keyboard and mouse work until then.
+- [ ] **Bufferx:** join as `hub3060` with the coordinator URL and token from LEGIONPC. `wl-clipboard` is already installed. Copy the Linux `fbx` binary from LEGIONPC and run it; commands and details are in `HUB-HANDOFF.md`.
+- [ ] **SSHD** (remote login): sshd is off by default and the firewall (UFW) is on by default. `Super + Space` > Setup > Security > SSHD asks "How would you like to add your SSH key?": pick **Grab key from GitHub** and type your GitHub username, or **Paste key manually** and paste a public key. After it has your key, it turns off password logins, starts the OpenSSH server, and opens port 22 (rate-limited).
 - [ ] **Power:** in BIOS, set AC Power Recovery to **Power On**. Details are in `ENERGY-PLAN.md`.
 
 ## Notes on the older docs
